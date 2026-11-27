@@ -9,6 +9,7 @@ import {
   type EventCreate,
   type EventReadDetailed,
   type Options,
+  type ReadEventsData,
   createEvent,
   updateEvent
 } from '@/lib/client'
@@ -40,8 +41,8 @@ import {
 } from '@/lib/types'
 
 interface UseEventActionsOptions {
-  // Exact key of the list on screen; without it a create only refetches.
-  listQueryKey?: QueryKey
+  // Query of the list on screen; without it a create only refetches.
+  listQuery?: ReadEventsData['query']
   // Rows that embed the event outside the events list, refetched after a change.
   rowsQueryKey?: QueryKey
 }
@@ -52,7 +53,7 @@ interface UseEventActionsOptions {
 // share this wiring instead of repeating it.
 export function useEventActions(
   client: Client,
-  { listQueryKey, rowsQueryKey }: UseEventActionsOptions = {}
+  { listQuery, rowsQueryKey }: UseEventActionsOptions = {}
 ) {
   const rowsRefetch = rowsQueryKey ? [{ queryKey: rowsQueryKey }] : []
 
@@ -162,17 +163,23 @@ export function useEventActions(
                   : event
               )
           )
-        : listQueryKey
+        : listQuery
           ? cacheUpdate<EventReadDetailed[], EventSubmit>(
-              listQueryKey,
+              readEventsQueryKey({ query: listQuery }),
               (events, { body, transactions, entries }) => {
+                const instant = Date.parse(body.timestamp)
+                // Mirror the backend's half-open [start, end) filter.
+                if (
+                  (listQuery.start && instant < Date.parse(listQuery.start)) ||
+                  (listQuery.end && Date.parse(listQuery.end) <= instant)
+                )
+                  return events
                 const created = predictEvent(
                   body,
                   transactions,
                   entries,
                   accounts ?? []
                 )
-                const instant = Date.parse(body.timestamp)
                 let at = events.findIndex(
                   (event) => Date.parse(event.timestamp) > instant
                 )

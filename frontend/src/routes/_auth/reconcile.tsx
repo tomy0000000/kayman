@@ -18,13 +18,13 @@ function ReconcilePage() {
   const { client } = Route.useRouteContext()
   // Every event still waiting to be reconciled, with no date bound: the
   // backlog is the point of the page.
-  const eventsOptions = readEventsOptions({ query: { cleared_at: 'empty' } })
+  const query = { cleared_at: 'empty' } as const
 
   const { categoryNames, tableHandlers, sheetProps, deleteDialogProps } =
-    useEventActions(client, { listQueryKey: eventsOptions.queryKey })
+    useEventActions(client, { listQuery: query })
 
   const { isPending, data: events } = useQuery({
-    ...eventsOptions,
+    ...readEventsOptions({ query }),
     meta: { errorMessage: 'Failed to fetch events' }
   })
 

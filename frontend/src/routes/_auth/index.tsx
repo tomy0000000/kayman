@@ -10,10 +10,7 @@ import { Fab } from '@/components/fab'
 import { ResponsiveCalendar } from '@/components/responsive-calendar'
 import { useClientTimezone } from '@/hooks/use-client-timezone'
 import { useEventActions } from '@/hooks/use-event-actions'
-import {
-  readEventsOptions,
-  readEventsQueryKey
-} from '@/lib/client/@tanstack/react-query.gen'
+import { readEventsOptions } from '@/lib/client/@tanstack/react-query.gen'
 import {
   formatCalendarDate,
   parseLocalDate,
@@ -64,7 +61,7 @@ function HomePage() {
     sheetProps,
     deleteDialogProps
   } = useEventActions(client, {
-    listQueryKey: readEventsQueryKey({ query: dayRange ?? gridRange })
+    listQuery: dayRange ?? gridRange
   })
 
   // Two separate reads: the grid query only feeds the calendar's dots, so it
