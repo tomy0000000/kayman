@@ -86,7 +86,7 @@ jobs:
         run: git push --atomic origin main develop
 
       - name: "🚀 Publish"
-        run: gh release edit "$VERSION" --draft=false --prerelease=false --target main
+        run: gh release edit "$VERSION" --draft=false --prerelease=false --latest --target main
 
   image:
     name: "🏞️ Publish Image"
