@@ -487,7 +487,7 @@ def test_validate_event_slots_free_locks_target_events(session: Session):
     event = EventFactory()
 
     with patch.object(session, "exec", wraps=session.exec) as mock_exec:
-        validate_event_slots_free(session, [(None, event.id, 0)])
+        validate_event_slots_free(session, [(event.id, 0)])
         statements = [str(call.args[0]) for call in mock_exec.call_args_list]
 
     locking = [s for s in statements if "FROM event" in s and "FOR UPDATE" in s]

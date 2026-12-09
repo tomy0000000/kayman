@@ -73,9 +73,7 @@ def validate_transaction_event_links_creatable(
         {link.transaction_id for link in links},
         {link.event_id for link in links},
     )
-    validate_event_slots_free(
-        session, [(link.transaction_id, link.event_id, link.index) for link in links]
-    )
+    validate_event_slots_free(session, [(link.event_id, link.index) for link in links])
 
 
 def validate_transaction_event_links_editable(
@@ -101,11 +99,8 @@ def validate_transaction_event_links_editable(
     moving = [link for link in links if link.id in new_indexes]
     validate_event_slots_free(
         session,
-        [
-            (link.transaction_id, link.event_id, new_indexes[cast(int, link.id)])
-            for link in moving
-        ],
-        {(link.transaction_id, link.event_id) for link in moving},
+        [(link.event_id, new_indexes[cast(int, link.id)]) for link in moving],
+        {cast(int, link.id) for link in moving},
     )
 
 
@@ -150,13 +145,13 @@ def delete_transaction_event_links_by_ids(
 
 def validate_event_slots_free(
     session: Session,
-    slots: Sequence[tuple[int | None, int, int]],
-    vacating: Collection[tuple[int, int]] = (),
+    slots: Sequence[tuple[int, int]],
+    vacating: Collection[int] = (),
 ) -> None:
     """Raise if slots collide, or one lands on a link the write doesn't vacate."""
     if not slots:
         return
-    counts = Counter((event_id, index) for _, event_id, index in slots)
+    counts = Counter(slots)
     # Lock the events, in id order, so a concurrent write can't claim a slot found free
     read_events(
         session,
@@ -171,8 +166,7 @@ def validate_event_slots_free(
     taken |= {
         (link.event_id, link.index)
         for link in links
-        if (link.event_id, link.index) in counts
-        and (link.transaction_id, link.event_id) not in vacating
+        if (link.event_id, link.index) in counts and link.id not in vacating
     }
     if taken:
         positions = ", ".join(
