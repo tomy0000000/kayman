@@ -37,7 +37,7 @@ Pure query/persistence helpers over SQLModel. No business logic, no orchestratio
 
 ## Filtering empty fields
 
-- When a filter targets a nullable column, always handle the "is empty" case. Example: filtering transactions that have no `event_id`.
+- When a filter targets a nullable column, always handle the "is empty" case. Example: filtering categories that have no `parent_id`.
 - Use the literal string `empty` as the special token that means "match rows where this field is unset/NULL". A normal value filters by equality; `empty` filters by `IS NULL`.
 - **Why:** a missing filter value and an explicit "give me the unset ones" are different intents. A reserved token makes the second expressible without overloading `None`/absent to mean both.
 
