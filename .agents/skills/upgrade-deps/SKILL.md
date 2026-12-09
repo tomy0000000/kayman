@@ -51,11 +51,9 @@ gh pr create --base develop --title "⬆️ [bump] Dependencies $(date +%Y-%m-%d
 
 Write the body for the user, who reviews it after the fact. Sections, dropping any that end up empty:
 
-- **Major upgrades**: each package that crossed a major, with old → new versions.
+- **Upgrades**: paste the output of `uv run --script .agents/skills/upgrade-deps/scripts/list-upgrades.py` unedited. It lists every direct dependency whose version changed against `origin/develop`, per ecosystem, and flags majors.
 - **Code changes**: each `🛠 [fix]` commit, what broke, and why the fix is correct. Link the changelog entry.
 - **Held back**: packages rolled back and why.
 - **Verification**: the commands you ran and whether they passed.
-
-Leave out the full list of minor and patch bumps. The lockfile diff already shows them.
 
 If every ecosystem had nothing to upgrade, delete the branch and open no PR.
