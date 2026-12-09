@@ -55,7 +55,6 @@ class Event(EventBase, table=True):
     )
     # Auto calculated for Expense or Income
     # Manually logged for Transfer or Exchange
-    # Leg membership comes from the links, not transaction.event_id
     transactions: list[Transaction] = Relationship(
         sa_relationship_kwargs={
             "secondary": "transaction_event_link",
