@@ -55,6 +55,12 @@ def create_links(
     session: Session = Depends(get_session),
     links: list[TransactionEventLinkCreate],
 ) -> Sequence[TransactionEventLink]:
+    """Attach transactions to events.
+
+    One transaction can be split across several events, and one event can
+    hold several transactions. Fails if either side is cleared, the pair is
+    already linked, or the index is taken.
+    """
     try:
         require_link_targets(session, links)
     except ValueError as err:

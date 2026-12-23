@@ -28,6 +28,12 @@ statement_router = APIRouter(
 def create(
     *, session: Session = Depends(get_session), statement: StatementCreate
 ) -> StatementBase:
+    """Record an issuer's statement for an account.
+
+    balance is the closing balance the issuer prints, signed from the holder's
+    view, so an amount owed on a card is negative. Attach transactions to it
+    with Bill_Transactions.
+    """
     if read_account(session, statement.account_id) is None:
         raise HTTPException(status_code=404, detail="Account not found")
     return create_statements(session, [statement])[0]

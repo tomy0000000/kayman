@@ -45,6 +45,10 @@ def create_entries(
     session: Session = Depends(get_session),
     entries: list[EventEntryCreate],
 ) -> Sequence[EventEntryBase]:
+    """Add itemized entries to events. Fails if an event is cleared.
+
+    Entry totals are checked against the transactions only by Clear_Event.
+    """
     try:
         validate_events_editable(session, {entry.event_id for entry in entries})
     except ValueError as err:

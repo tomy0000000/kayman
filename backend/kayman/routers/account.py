@@ -74,6 +74,10 @@ def read_transactions_with_balance(
     start: datetime | None = None,
     end: datetime | None = None,
 ) -> list[TransactionReadWithBalance]:
+    """List an account's transactions by created_at, each with the balance after it.
+
+    Use it to reconcile the account against a statement.
+    """
     if read_account(session, account_id) is None:
         raise PydanticCustomError(
             "account_not_found",

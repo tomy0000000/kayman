@@ -51,6 +51,13 @@ txn_router = APIRouter(
 def create(
     *, session: Session = Depends(get_session), transaction: TransactionCreate
 ) -> TransactionBase:
+    """Record one charge or deposit on an account and update its balance.
+
+    created_at is when the account was charged, expressed in the account's
+    timezone. The transaction starts pending, then moves through
+    Post_Transactions, Bill_Transactions, and Clear_Transactions. Attach it to
+    its event with Create_Transaction_Event_Links.
+    """
     try:
         db_txns = create_transactions(session, [transaction], commit=False)
     except ValueError as err:
@@ -71,6 +78,7 @@ def clearable(
     session: Session = Depends(get_session),
     ids: Annotated[list[int], Query()],
 ) -> dict[int, TransactionClearable]:
+    """Preview every error Clear_Transactions would report. Changes nothing."""
     try:
         errors = validate_transactions_clearable(session, ids)
     except ValueError as err:
@@ -111,6 +119,11 @@ def reads(
 def posts(
     *, session: Session = Depends(get_session), posts: Sequence[TransactionPost]
 ) -> Sequence[TransactionBase]:
+    """Mark pending transactions as posted by the account on posted_at.
+
+    Set amount only when the posted amount differs from the recorded one.
+    Fails unless every transaction is pending.
+    """
     try:
         validate_transactions_postable(session, posts)
     except ValueError as err:
@@ -137,6 +150,11 @@ def posts(
 def bills(
     *, session: Session = Depends(get_session), bills: Sequence[TransactionBill]
 ) -> Sequence[TransactionBase]:
+    """Attach posted transactions to a statement of the same account.
+
+    Set amount only when the billed amount differs from the recorded one.
+    Fails unless every transaction is posted and not yet billed.
+    """
     try:
         validate_transactions_billable(session, bills)
     except ValueError as err:
@@ -171,6 +189,12 @@ def bills(
 def clears(
     *, session: Session = Depends(get_session), clears: Sequence[TransactionClear]
 ) -> Sequence[TransactionBase]:
+    """Mark transactions as reconciled, which locks them against edits.
+
+    Each must be posted, billed to a statement, linked to at least one event
+    with link amounts summing to its amount, and not already cleared. Clear
+    transactions before their events.
+    """
     # Lock the rows here so validation and the write see the same state.
     try:
         errors = validate_transactions_clearable(

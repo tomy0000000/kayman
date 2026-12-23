@@ -67,6 +67,15 @@ def test_tool_input_schema_carries_field_descriptions() -> None:
     assert "Per-unit price" in asyncio.run(input_schema())
 
 
+def test_tool_description_comes_from_route_docstring() -> None:
+    async def description() -> str | None:
+        async with Client(mcp) as client:
+            tools = {tool.name: tool for tool in await client.list_tools()}
+            return tools["Clear_Transactions"].description
+
+    assert "Mark transactions as reconciled" in (asyncio.run(description()) or "")
+
+
 def test_endpoint_rejects_requests_without_a_token() -> None:
     response = TestClient(app).post("/mcp", json={"jsonrpc": "2.0", "id": 1})
 

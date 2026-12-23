@@ -45,6 +45,11 @@ event_router = APIRouter(
 
 @event_router.post("", name="Create Event", response_model=EventRead)
 def create(*, session: Session = Depends(get_session), event: EventCreate) -> EventBase:
+    """Create an event with no entries or transactions yet.
+
+    Add its items with Create_Event_Entries, then attach each charge with
+    Create_Transaction_Event_Links.
+    """
     return create_events(session, [event])[0]
 
 
@@ -58,6 +63,7 @@ def clearable(
     session: Session = Depends(get_session),
     ids: Annotated[list[int], Query()],
 ) -> dict[int, EventClearable]:
+    """Preview every error Clear_Event would report for each event. Changes nothing."""
     events = read_events(session, event_ids=ids)
 
     result: dict[int, EventClearable] = {}
@@ -119,6 +125,13 @@ def update(
 def clear(
     *, session: Session = Depends(get_session), event_id: int, data: EventClear
 ) -> EventBase:
+    """Mark an event as reconciled, which locks it and its entries against edits.
+
+    Fails with every unmet condition: EXPENSE and INCOME events have entries,
+    TRANSFER and EXCHANGE events have transactions, required entry descriptions
+    are filled, entry totals match the link amounts, no transaction is earlier
+    than the event, and every transaction is cleared.
+    """
     # Lock the row here rather than letting update_events do it, so validation
     # and the write see the same state.
     events = read_events(session, event_ids=[event_id], for_update=True)
