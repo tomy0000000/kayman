@@ -9,12 +9,16 @@ if TYPE_CHECKING:
     from kayman.schemas.event import Event
     from kayman.schemas.transaction import Transaction
 
+AMOUNT_DESCRIPTION = (
+    "The share of the transaction's amount that this event claims, "
+    "with the transaction's sign"
+)
+
 
 class TransactionEventLinkBase(SQLModel):
     transaction_id: int = Field(foreign_key="transaction.id", ondelete="CASCADE")
     event_id: int = Field(foreign_key="event.id", ondelete="CASCADE")
-    # The share of the transaction's amount that this event claims
-    amount: Decimal
+    amount: Decimal = Field(description=AMOUNT_DESCRIPTION)
     # Negatives are reserved for park_moving_indexes in crud/util.py
     index: int = Field(ge=0, description="Position among the legs of the same event")
 
@@ -53,5 +57,5 @@ class TransactionEventLinkEventRead(TransactionEventLinkRead):
 # A link never moves between transactions or events: delete and recreate it
 class TransactionEventLinkUpdate(SQLModel):
     id: int
-    amount: Decimal | None = None
+    amount: Decimal | None = Field(default=None, description=AMOUNT_DESCRIPTION)
     index: int | None = Field(default=None, ge=0)

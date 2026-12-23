@@ -1,4 +1,5 @@
 import asyncio
+import json
 from typing import Any
 
 import httpx2
@@ -55,6 +56,15 @@ def test_serves_logging_rules_as_instructions() -> None:
             return client.instructions
 
     assert asyncio.run(instructions()) == INSTRUCTIONS
+
+
+def test_tool_input_schema_carries_field_descriptions() -> None:
+    async def input_schema() -> str:
+        async with Client(mcp) as client:
+            tools = {tool.name: tool for tool in await client.list_tools()}
+            return json.dumps(tools["Create_Event_Entries"].input_schema)
+
+    assert "Per-unit price" in asyncio.run(input_schema())
 
 
 def test_endpoint_rejects_requests_without_a_token() -> None:

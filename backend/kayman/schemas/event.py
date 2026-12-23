@@ -17,6 +17,12 @@ if TYPE_CHECKING:
         TransactionEventLinkRead,
     )
 
+TIMESTAMP_DESCRIPTION = (
+    "The moment of intent to spend, e.g. when a booking was made. "
+    "To clear the event, it must not be later than any of its transactions."
+)
+TIMEZONE_DESCRIPTION = "IANA zone of where the event took place"
+
 
 class EventType(enum.Enum):
     EXPENSE = "EXPENSE"
@@ -37,8 +43,8 @@ class EventClearErrorType(enum.Enum):
 
 class EventBase(SQLModel):
     type: EventType
-    timestamp: datetime
-    timezone: TimeZoneName
+    timestamp: datetime = Field(description=TIMESTAMP_DESCRIPTION)
+    timezone: TimeZoneName = Field(description=TIMEZONE_DESCRIPTION)
     description: str | None = None
     cleared_at: datetime | None = None
 
@@ -114,6 +120,8 @@ class EventClearConflict(SQLModel):
 
 class EventUpdate(SQLModel):
     type: EventType | None = None
-    timestamp: datetime | None = None
-    timezone: TimeZoneName | None = None
+    timestamp: datetime | None = Field(default=None, description=TIMESTAMP_DESCRIPTION)
+    timezone: TimeZoneName | None = Field(
+        default=None, description=TIMEZONE_DESCRIPTION
+    )
     description: str | None = None
