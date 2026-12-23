@@ -130,7 +130,9 @@ def clear(
     Fails with every unmet condition: EXPENSE and INCOME events have entries,
     TRANSFER and EXCHANGE events have transactions, required entry descriptions
     are filled, entry totals match the link amounts, no transaction is earlier
-    than the event, and every transaction is cleared.
+    than the event, and every transaction is cleared. Totals compare with the
+    link sign flipped for EXPENSE (a -6.10 charge matches entries totaling
+    6.10), and are skipped when the event spans more than one currency.
     """
     # Lock the row here rather than letting update_events do it, so validation
     # and the write see the same state.

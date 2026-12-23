@@ -53,8 +53,7 @@ def create(
 ) -> TransactionBase:
     """Record one charge or deposit on an account and update its balance.
 
-    created_at is when the account was charged, expressed in the account's
-    timezone. The transaction starts pending, then moves through
+    The transaction starts pending, then moves through
     Post_Transactions, Bill_Transactions, and Clear_Transactions. Attach it to
     its event with Create_Transaction_Event_Links.
     """

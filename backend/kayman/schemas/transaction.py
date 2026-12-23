@@ -16,6 +16,13 @@ if TYPE_CHECKING:
     from kayman.schemas.transaction_event_link import TransactionEventLink
     from kayman.schemas.transaction_tag import TransactionTag
 
+CREATED_AT_DESCRIPTION = (
+    "When the account was charged, expressed in the account's timezone"
+)
+POSTED_AT_DESCRIPTION = (
+    "When the account posted the transaction, expressed in the account's timezone"
+)
+
 
 class TransactionClearErrorType(enum.Enum):
     ALREADY_CLEARED = "ALREADY_CLEARED"
@@ -31,9 +38,12 @@ class TransactionBase(SQLModel):
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(UTC),
         sa_column=Column(DateTime(timezone=True), nullable=False),
+        description=CREATED_AT_DESCRIPTION,
     )
     posted_at: datetime | None = Field(
-        default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
+        default=None,
+        sa_column=Column(DateTime(timezone=True), nullable=True),
+        description=POSTED_AT_DESCRIPTION,
     )
     description: str | None = None
     cleared_at: datetime | None = Field(
@@ -74,7 +84,7 @@ class TransactionStatus(enum.Enum):
 
 class TransactionRead(TransactionBase):
     id: int
-    created_at: datetime
+    created_at: datetime = Field(description=CREATED_AT_DESCRIPTION)
     currency_code: str
     statement_id: int | None = None
     event_links: list[TransactionEventLinkEventRead]
@@ -121,7 +131,7 @@ class TransactionReadWithBalance(TransactionRead):
 
 class TransactionPost(SQLModel):
     transaction_id: int
-    posted_at: datetime
+    posted_at: datetime = Field(description=POSTED_AT_DESCRIPTION)
     amount: Decimal | None = None
 
 
@@ -158,7 +168,9 @@ class TransactionUpdate(SQLModel):
     id: int
     account_id: int | None = None
     amount: Decimal | None = None
-    created_at: datetime | None = None
+    created_at: datetime | None = Field(
+        default=None, description=CREATED_AT_DESCRIPTION
+    )
     description: str | None = None
     tag_ids: list[int] | None = None
 
