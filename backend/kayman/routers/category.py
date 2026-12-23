@@ -6,6 +6,7 @@ from sqlmodel import Session
 
 from kayman.auth import get_client
 from kayman.core.db import get_session
+from kayman.core.mcp import tool as mcp_tool
 from kayman.crud.category import read_categories
 from kayman.logics.category import CategoryCycleError, update_categories_by_ids
 from kayman.schemas.category import (
@@ -42,11 +43,13 @@ def create(
     return db_category
 
 
+@mcp_tool.read_only
 @category_router.get("", name="Read Categories", response_model=list[CategoryRead])
 def reads(*, session: Session = Depends(get_session)) -> Sequence[CategoryBase]:
     return read_categories(session)
 
 
+@mcp_tool.read_only
 @category_router.get(
     "/tree", name="Read Category Tree", response_model=list[CategoryReadWithChildren]
 )
@@ -54,6 +57,7 @@ def read_tree(*, session: Session = Depends(get_session)) -> Sequence[CategoryBa
     return read_categories(session, parent_id="empty")
 
 
+@mcp_tool.read_only
 @category_router.get(
     "/{id}", name="Read Category", response_model=CategoryReadWithChildren
 )

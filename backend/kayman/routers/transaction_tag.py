@@ -6,6 +6,7 @@ from sqlmodel import Session
 
 from kayman.auth import get_client
 from kayman.core.db import get_session
+from kayman.core.mcp import tool as mcp_tool
 from kayman.crud.transaction_tag import (
     create_transaction_tags,
     read_transaction_tags,
@@ -32,6 +33,7 @@ transaction_tag_router = APIRouter(
 )
 
 
+@mcp_tool.destructive
 @transaction_tag_router.post(
     "", name="Create Transaction Tag", response_model=TransactionTagRead
 )
@@ -46,6 +48,7 @@ def create(
         ) from err
 
 
+@mcp_tool.read_only
 @transaction_tag_router.get(
     "", name="Read Transaction Tags", response_model=list[TransactionTagRead]
 )
@@ -55,6 +58,7 @@ def reads(
     return read_transaction_tags(session, archived=archived)
 
 
+@mcp_tool.destructive
 @transaction_tag_router.patch(
     "/{transaction_tag_id}",
     name="Update Transaction Tag",

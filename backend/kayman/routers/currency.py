@@ -6,6 +6,7 @@ from sqlmodel import Session
 
 from kayman.auth import get_client
 from kayman.core.db import get_session
+from kayman.core.mcp import tool as mcp_tool
 from kayman.crud.currency import create_currencies, read_currencies
 from kayman.mock_data import load_records
 from kayman.schemas.currency import (
@@ -47,6 +48,7 @@ def create(
     return create_currencies(session, [currency])[0]
 
 
+@mcp_tool.read_only
 @currency_router.get("", name="Read Currencies", response_model=list[CurrencyRead])
 def reads(*, session: Session = Depends(get_session)) -> Sequence[CurrencyBase]:
     return read_currencies(session)

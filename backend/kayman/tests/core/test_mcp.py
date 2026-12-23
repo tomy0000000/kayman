@@ -18,38 +18,6 @@ from kayman.schemas import Currency
 from kayman.schemas.clients import Client as ApiClient
 
 
-def test_tools_exclude_plumbing_admin_and_deletes() -> None:
-    async def list_names() -> set[str]:
-        async with Client(mcp) as client:
-            return {tool.name for tool in await client.list_tools()}
-
-    names = asyncio.run(list_names())
-
-    assert {
-        "Read_Accounts",
-        "Read_Transactions",
-        "Create_Event",
-        "Post_Transactions",
-        "Bill_Transactions",
-        "Clear_Transactions",
-        "Clear_Event",
-        "Create_Statement",
-    } <= names
-    assert not names & {
-        "Ping",
-        "Login",
-        "Check_Credential",
-        "Delete_Event",
-        "Delete_Event_Entries",
-        "Create_Account",
-        "Update_Accounts",
-        "Create_Currency",
-        "Create_Category",
-        "Update_Categories",
-        "Read_Invoices",
-    }
-
-
 def test_serves_logging_rules_as_instructions() -> None:
     async def instructions() -> str | None:
         async with Client(mcp) as client:
@@ -74,6 +42,63 @@ def test_tool_description_comes_from_route_docstring() -> None:
             return tools["Clear_Transactions"].description
 
     assert "Mark transactions as reconciled" in (asyncio.run(description()) or "")
+
+
+def test_exposes_only_marked_endpoints_with_their_hints() -> None:
+    async def hints() -> dict[str, tuple[bool | None, bool | None]]:
+        async with Client(mcp) as client:
+            return {
+                tool.name: (
+                    tool.annotations.read_only_hint,
+                    tool.annotations.destructive_hint,
+                )
+                for tool in await client.list_tools()
+            }
+
+    read_only = {
+        "Read_Account_Transactions_With_Running_Balance",
+        "Read_Accounts",
+        "Read_Categories",
+        "Read_Category",
+        "Read_Category_Tree",
+        "Read_Currencies",
+        "Read_Events",
+        "Read_Events_Clearable",
+        "Read_Statements",
+        "Read_Transaction_Tags",
+        "Read_Transactions",
+        "Read_Transactions_Clearable",
+    }
+    destructive = {
+        "Bill_Transactions",
+        "Clear_Event",
+        "Clear_Transactions",
+        "Create_Event",
+        "Create_Event_Entries",
+        "Create_Statement",
+        "Create_Transaction",
+        "Create_Transaction_Event_Links",
+        "Create_Transaction_Tag",
+        "Post_Transactions",
+        "Update_Event",
+        "Update_Event_Entries",
+        "Update_Transaction_Event_Links",
+        "Update_Transaction_Tag",
+        "Update_Transactions",
+    }
+    assert asyncio.run(hints()) == {
+        **dict.fromkeys(read_only, (True, False)),
+        **dict.fromkeys(destructive, (False, True)),
+    }
+
+
+def test_tool_title_comes_from_route_name() -> None:
+    async def title() -> str | None:
+        async with Client(mcp) as client:
+            tools = {tool.name: tool for tool in await client.list_tools()}
+            return tools["Read_Accounts"].annotations.title
+
+    assert asyncio.run(title()) == "Read Accounts"
 
 
 def test_endpoint_rejects_requests_without_a_token() -> None:

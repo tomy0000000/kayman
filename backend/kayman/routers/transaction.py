@@ -7,6 +7,7 @@ from sqlmodel import Session
 
 from kayman.auth import get_client
 from kayman.core.db import get_session
+from kayman.core.mcp import tool as mcp_tool
 from kayman.crud.transaction import create_transactions, read_transactions
 from kayman.logics.account import update_balances_with_transactions
 from kayman.logics.transaction import (
@@ -43,6 +44,7 @@ txn_router = APIRouter(
 )
 
 
+@mcp_tool.destructive
 @txn_router.post(
     "",
     name="Create Transaction",
@@ -67,6 +69,7 @@ def create(
     return db_txns[0]
 
 
+@mcp_tool.read_only
 @txn_router.get(
     "/clearable",
     name="Read Transactions Clearable",
@@ -88,6 +91,7 @@ def clearable(
     }
 
 
+@mcp_tool.read_only
 @txn_router.get("", name="Read Transactions", response_model=list[TransactionRead])
 def reads(
     *,
@@ -112,6 +116,7 @@ def reads(
     )
 
 
+@mcp_tool.destructive
 @txn_router.post(
     "/post", name="Post Transactions", response_model=list[TransactionRead]
 )
@@ -143,6 +148,7 @@ def posts(
         raise HTTPException(status_code=404, detail=err.args[0]) from err
 
 
+@mcp_tool.destructive
 @txn_router.post(
     "/bill", name="Bill Transactions", response_model=list[TransactionRead]
 )
@@ -174,6 +180,7 @@ def bills(
         raise HTTPException(status_code=404, detail=err.args[0]) from err
 
 
+@mcp_tool.destructive
 @txn_router.post(
     "/clear",
     name="Clear Transactions",
@@ -220,6 +227,7 @@ def clears(
         raise HTTPException(status_code=404, detail=err.args[0]) from err
 
 
+@mcp_tool.destructive
 @txn_router.patch(
     "",
     name="Update Transactions",

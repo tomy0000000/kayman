@@ -6,6 +6,7 @@ from sqlmodel import Session
 
 from kayman.auth import get_client
 from kayman.core.db import get_session
+from kayman.core.mcp import tool as mcp_tool
 from kayman.crud.account import read_account
 from kayman.crud.statement import create_statements, read_statements
 from kayman.schemas.statement import StatementBase, StatementCreate, StatementRead
@@ -24,6 +25,7 @@ statement_router = APIRouter(
 )
 
 
+@mcp_tool.destructive
 @statement_router.post("", name="Create Statement", response_model=StatementRead)
 def create(
     *, session: Session = Depends(get_session), statement: StatementCreate
@@ -39,6 +41,7 @@ def create(
     return create_statements(session, [statement])[0]
 
 
+@mcp_tool.read_only
 @statement_router.get("", name="Read Statements", response_model=list[StatementRead])
 def reads(
     *,

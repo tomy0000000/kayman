@@ -6,6 +6,7 @@ from sqlmodel import Session
 
 from kayman.auth import get_client
 from kayman.core.db import get_session
+from kayman.core.mcp import tool as mcp_tool
 from kayman.crud.event_entry import create_event_entries
 from kayman.logics.event import validate_events_editable
 from kayman.logics.event_entry import (
@@ -34,6 +35,7 @@ event_entry_router = APIRouter(
 )
 
 
+@mcp_tool.destructive
 @event_entry_router.post(
     "",
     name="Create Event Entries",
@@ -56,6 +58,7 @@ def create_entries(
     return create_event_entries(session, entries)
 
 
+@mcp_tool.destructive
 @event_entry_router.patch(
     "",
     name="Update Event Entries",

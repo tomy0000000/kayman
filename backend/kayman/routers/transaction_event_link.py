@@ -6,6 +6,7 @@ from sqlmodel import Session
 
 from kayman.auth import get_client
 from kayman.core.db import get_session
+from kayman.core.mcp import tool as mcp_tool
 from kayman.crud.transaction_event_link import create_transaction_event_links
 from kayman.logics.transaction_event_link import (
     delete_transaction_event_links_by_ids,
@@ -44,6 +45,7 @@ CONFLICT: dict[int | str, dict[str, Any]] = {
 }
 
 
+@mcp_tool.destructive
 @transaction_event_link_router.post(
     "",
     name="Create Transaction Event Links",
@@ -72,6 +74,7 @@ def create_links(
     return create_transaction_event_links(session, links)
 
 
+@mcp_tool.destructive
 @transaction_event_link_router.patch(
     "",
     name="Update Transaction Event Links",

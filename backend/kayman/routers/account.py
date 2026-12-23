@@ -8,6 +8,7 @@ from sqlmodel import Session
 
 from kayman.auth import get_client
 from kayman.core.db import get_session
+from kayman.core.mcp import tool as mcp_tool
 from kayman.crud.account import (
     AccountOrderBy,
     create_accounts,
@@ -52,6 +53,7 @@ def create(
         ) from err
 
 
+@mcp_tool.read_only
 @account_router.get("", name="Read Accounts", response_model=list[AccountRead])
 def reads(
     *,
@@ -62,6 +64,7 @@ def reads(
     return read_accounts(session, order_by=order_by, descending=descending)
 
 
+@mcp_tool.read_only
 @account_router.get(
     "/{account_id}/transactions",
     name="Read Account Transactions With Running Balance",

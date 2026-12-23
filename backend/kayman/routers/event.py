@@ -7,6 +7,7 @@ from sqlmodel import Session
 
 from kayman.auth import get_client
 from kayman.core.db import get_session
+from kayman.core.mcp import tool as mcp_tool
 from kayman.crud.event import (
     create_events,
     read_events,
@@ -43,6 +44,7 @@ event_router = APIRouter(
 )
 
 
+@mcp_tool.destructive
 @event_router.post("", name="Create Event", response_model=EventRead)
 def create(*, session: Session = Depends(get_session), event: EventCreate) -> EventBase:
     """Create an event with no entries or transactions yet.
@@ -53,6 +55,7 @@ def create(*, session: Session = Depends(get_session), event: EventCreate) -> Ev
     return create_events(session, [event])[0]
 
 
+@mcp_tool.read_only
 @event_router.get(
     "/clearable",
     name="Read Events Clearable",
@@ -75,6 +78,7 @@ def clearable(
     return result
 
 
+@mcp_tool.read_only
 @event_router.get("", name="Read Events", response_model=list[EventReadDetailed])
 def reads(
     *,
@@ -95,6 +99,7 @@ def reads(
     )
 
 
+@mcp_tool.destructive
 @event_router.patch(
     "/{event_id}",
     name="Update Event",
@@ -114,6 +119,7 @@ def update(
         raise HTTPException(status_code=404, detail=err.args[0]) from err
 
 
+@mcp_tool.destructive
 @event_router.patch(
     "/{event_id}/cleared",
     name="Clear Event",
