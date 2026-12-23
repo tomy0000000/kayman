@@ -11,6 +11,7 @@ from sqlmodel import Session
 import kayman.util
 from kayman.auth import create_access_token, get_client
 from kayman.core.db import get_session
+from kayman.core.mcp import INSTRUCTIONS
 from kayman.main import app, mcp
 from kayman.schemas import Currency
 from kayman.schemas.clients import Client as ApiClient
@@ -46,6 +47,14 @@ def test_tools_exclude_plumbing_admin_and_deletes() -> None:
         "Update_Categories",
         "Read_Invoices",
     }
+
+
+def test_serves_logging_rules_as_instructions() -> None:
+    async def instructions() -> str | None:
+        async with Client(mcp) as client:
+            return client.instructions
+
+    assert asyncio.run(instructions()) == INSTRUCTIONS
 
 
 def test_endpoint_rejects_requests_without_a_token() -> None:

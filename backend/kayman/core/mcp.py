@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import httpx2
 from fastapi import FastAPI
 from fastmcp import FastMCP
@@ -8,6 +10,11 @@ from starlette.routing import Route
 
 from kayman.core.config import settings
 from kayman.core.oauth import KaymanOAuthProvider
+
+# Logging rules every MCP client loads into its system prompt.
+INSTRUCTIONS = (Path(__file__).parent / "mcp_instructions.md").read_text(
+    encoding="utf-8"
+)
 
 # Plumbing, admin setup, and deletes stay with the UI and CLI.
 EXCLUDED_ROUTES = [
@@ -38,6 +45,7 @@ def mount_mcp(app: FastAPI) -> FastMCP:
         route_maps=EXCLUDED_ROUTES,
         httpx_client_kwargs={"event_hooks": {"request": [_forward_authorization]}},
         auth=provider,
+        instructions=INSTRUCTIONS,
     )
     mcp_app = mcp.http_app(path="/mcp")
     app.router.lifespan_context = combine_lifespans(
