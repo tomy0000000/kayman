@@ -23,6 +23,7 @@ class TransactionTagLink(SQLModel, table=True):
 
 class TransactionTagBase(SQLModel):
     name: str
+    description: str | None = None
     color: HexColor | None = Field(default=None, max_length=7)
     archived: bool = Field(default=False)
 
@@ -46,5 +47,6 @@ class TransactionTagRead(TransactionTagBase):
 
 class TransactionTagUpdate(SQLModel):
     name: str | None = None
+    description: str | None = None
     color: HexColor | None = None
     archived: bool | None = None

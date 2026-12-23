@@ -11,5 +11,6 @@ class TransactionTagFactory(SQLAlchemyModelFactory):
 
     # Sequence, not Faker: names must stay unique per the table constraint
     name = factory.Sequence(lambda n: f"tag-{n}")
+    description = factory.Faker("sentence")
     color = factory.Faker("hex_color")
     archived = False

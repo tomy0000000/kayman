@@ -2,6 +2,7 @@
   {
     "archived": false,
     "color": "#000000",
+    "description": "Payment ran through Apple Pay",
     "id": 1,
     "name": "Apple Pay"
   },
