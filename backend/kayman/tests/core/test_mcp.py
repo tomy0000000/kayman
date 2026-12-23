@@ -12,7 +12,7 @@ from sqlmodel import Session
 import kayman.util
 from kayman.auth import create_access_token, get_client
 from kayman.core.db import get_session
-from kayman.core.mcp import INSTRUCTIONS
+from kayman.core.mcp.server import INSTRUCTIONS
 from kayman.main import app, mcp
 from kayman.schemas import Currency
 from kayman.schemas.clients import Client as ApiClient

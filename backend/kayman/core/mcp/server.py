@@ -12,9 +12,7 @@ from kayman.core.config import settings
 from kayman.core.oauth import KaymanOAuthProvider
 
 # Logging rules every MCP client loads into its system prompt.
-INSTRUCTIONS = (Path(__file__).parent / "mcp_instructions.md").read_text(
-    encoding="utf-8"
-)
+INSTRUCTIONS = (Path(__file__).parent / "instructions.md").read_text(encoding="utf-8")
 
 # Plumbing, admin setup, and deletes stay with the UI and CLI.
 EXCLUDED_ROUTES = [

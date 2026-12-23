@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from loguru import logger
 
 from kayman.core.config import settings
-from kayman.core.mcp import mount_mcp
+from kayman.core.mcp.server import mount_mcp
 from kayman.openapi import override_openapi
 from kayman.routers import oauth_router, root_router, routers, tags
 from kayman.util import (
