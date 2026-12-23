@@ -20,6 +20,12 @@ def git_show(ref: str, path: str) -> str:
     return result.stdout if result.returncode == 0 else ""
 
 
+def git_show_dir(ref: str, path: str) -> str:
+    # `git show` on a directory prints a two-line header, then one name per line.
+    names = git_show(ref, path).splitlines()[2:]
+    return "\n".join(git_show(ref, f"{path}/{name}") for name in names)
+
+
 def uv_versions(text: str) -> dict[str, str]:
     if not text:
         return {}
@@ -63,6 +69,10 @@ def go_versions(text: str) -> dict[str, str]:
     return versions
 
 
+def action_versions(text: str) -> dict[str, str]:
+    return dict(re.findall(r"^\s*(?:-\s+)?uses:\s*([^\s@]+)@(\S+)", text, re.MULTILINE))
+
+
 def major(version: str) -> str:
     return version.lstrip("v").split(".")[0]
 
@@ -72,13 +82,15 @@ ECOSYSTEMS = [
     ("Frontend", "frontend/pnpm-lock.yaml", pnpm_versions),
     ("Icon", "icon/pnpm-lock.yaml", pnpm_versions),
     ("CLI", "cli/go.mod", go_versions),
+    ("GitHub Actions", ".github/workflows", action_versions),
 ]
 
 
 def main() -> None:
     base = sys.argv[1] if len(sys.argv) > 1 else "origin/develop"
     for label, path, parse in ECOSYSTEMS:
-        old, new = parse(git_show(base, path)), parse(git_show("HEAD", path))
+        read = git_show_dir if parse is action_versions else git_show
+        old, new = parse(read(base, path)), parse(read("HEAD", path))
         rows = []
         for name in sorted(old.keys() | new.keys()):
             before, after = old.get(name, "—"), new.get(name, "—")

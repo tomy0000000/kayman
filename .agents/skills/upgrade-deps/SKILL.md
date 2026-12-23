@@ -1,6 +1,6 @@
 ---
 name: upgrade-deps
-description: Upgrade the app's dependencies (backend uv, frontend pnpm, icon pnpm, cli Go), fix code broken by API changes, and open one PR against develop. Use this whenever the user says "upgrade dependencies", "bump deps", "update packages", or runs /upgrade-deps. Also runs unattended from the scheduled GitHub workflow, so it never stops to ask questions.
+description: Upgrade the app's dependencies (backend uv, frontend pnpm, icon pnpm, cli Go, GitHub Actions), fix code broken by API changes, and open one PR against develop. Use this whenever the user says "upgrade dependencies", "bump deps", "update packages", or runs /upgrade-deps. Also runs unattended from the scheduled GitHub workflow, so it never stops to ask questions.
 ---
 
 # Upgrade dependencies
@@ -26,8 +26,11 @@ For each ecosystem below, upgrade, then verify, then commit before moving to the
 | Frontend | `pnpm update --latest` in `frontend/` | `mise run lint:frontend`, `mise run build:frontend` | `⬆️ [bump][frontend] Frontend dependencies` |
 | Icon | `pnpm update --latest` in `icon/` | `mise run build:icon-bundle` | `⬆️ [bump] Icon dependencies` |
 | CLI | `go get -u ./... && go mod tidy` in `cli/` | `mise run build:cli` | `⬆️ [bump][cli] CLI dependencies` |
+| GitHub Actions | Bump `uses:` tags in `.github/workflows/` (see below) | `pre-commit run check-yaml --all-files` | `⬆️ [bump][ci] GitHub Actions` |
 
 Backend upgrades touch only `uv.lock`. Leave the lower bounds in `pyproject.toml` alone.
+
+For GitHub Actions, list each action's tags with `git ls-remote --tags https://github.com/<owner>/<repo> 'v*'` and move to the highest bare major tag (`v7`, not `v7.1.0`). Don't rely on the latest release: some actions release under other names or stop publishing major tags. Leave refs that aren't version tags (`@main`) alone. The YAML check can't catch a removed input, so read the release notes of every major you cross. Keep this ecosystem last, because Step 4 may have to drop it.
 
 Don't bump runtimes or tools pinned in `mise.toml`, `engines`, or `requires-python`. Those are deliberate choices.
 
@@ -49,11 +52,13 @@ git push -u origin HEAD
 gh pr create --base develop --title "⬆️ [bump] Dependencies $(date +%Y-%m-%d)" --body-file <file>
 ```
 
+If the push is rejected for lacking the `workflows` permission, drop every commit that touches `.github/workflows/` with `git reset --keep <last commit before them>` and push again. List the dropped action bumps under "Held back". Don't look for another credential.
+
 Write the body for the user, who reviews it after the fact. Sections, dropping any that end up empty:
 
 - **Upgrades**: paste the output of `uv run --script .agents/skills/upgrade-deps/scripts/list-upgrades.py` unedited. It lists every direct dependency whose version changed against `origin/develop`, per ecosystem, and flags majors.
 - **Code changes**: each `🛠 [fix]` commit, what broke, and why the fix is correct. Link the changelog entry.
-- **Held back**: packages rolled back and why.
+- **Held back**: packages rolled back or dropped, and why.
 - **Verification**: the commands you ran and whether they passed.
 
 If every ecosystem had nothing to upgrade, delete the branch and open no PR.
