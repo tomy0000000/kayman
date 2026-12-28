@@ -9,9 +9,11 @@ Runs unattended: never ask the user a question. Write the notes to the path the 
 
 ## Step 1: Collect commits
 
+`<commit>` is the commit the prompt gives, or `origin/develop` when it gives none.
+
 ```bash
 git fetch origin --tags
-git log "$(git describe --tags --abbrev=0 origin/develop)"..origin/develop --no-merges --pretty=format:'%h %s'
+git log "$(git describe --tags --abbrev=0 <commit>)"..<commit> --no-merges --pretty=format:'%h %s'
 ```
 
 ## Step 2: Write the notes
