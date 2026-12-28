@@ -83,7 +83,7 @@ Hidden from `mise tasks ls` (`#MISE hide=true`). The release workflow calls them
 | ---------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------- |
 | `release:next-version` | Print the next release version and commit          | `[version]` overrides the minor bump. Prints nothing when there is nothing to release. |
 | `release:draft`        | Replace old draft releases with a new draft        | `<version> <sha> <notes-file>`.                                               |
-| `release:bump`         | Commit the version bump and fast-forward `main`    | `<version> <sha>`. Refuses if `develop` moved past `<sha>`.                   |
+| `release:bump`         | Commit the version bump, move `main`, merge back   | `<version> <sha>`. Bumps on top of `<sha>`, so later `develop` commits wait for the next release. Refuses if `develop` no longer contains `<sha>`. |
 
 ## Other
 
