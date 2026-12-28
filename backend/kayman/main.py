@@ -9,7 +9,6 @@ from kayman.openapi import override_openapi
 from kayman.routers import oauth_router, root_router, routers, tags
 from kayman.util import (
     KustomJSONResponse,
-    SPAStaticFiles,
     custom_generate_unique_id,
     lifespan,
     setup_exception_handlers,
@@ -49,7 +48,7 @@ logger.info(f"Application created in {settings.ENVIRONMENT} environment")
 for router in routers:
     app.include_router(router, prefix="/api")
 
-# Add root-level routes before the static mount swallows them
+# Add root-level routes
 app.include_router(root_router)
 app.include_router(oauth_router)
 
@@ -60,9 +59,7 @@ override_openapi(app)
 mcp = mount_mcp(app)
 
 # Serve the built frontend at root
-app.mount(
-    "/", SPAStaticFiles(directory="static", html=True, check_dir=False), name="static"
-)
+app.frontend("/", directory="static", fallback="index.html", check_dir=False)
 
 # Log unhandled exceptions through loguru and return a clean 500
 setup_exception_handlers(app)

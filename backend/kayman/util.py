@@ -12,13 +12,10 @@ import simplejson
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
-from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from loguru import logger
 from pydantic import BaseModel
-from starlette.exceptions import HTTPException
 from starlette.responses import Response
-from starlette.types import Scope
 
 from kayman.auth import setup_clients
 from kayman.core.config import settings
@@ -140,17 +137,3 @@ class KustomJSONResponse(JSONResponse):
             default=handle_special_types,
             use_decimal=True,
         ).encode("utf-8")
-
-
-class SPAStaticFiles(StaticFiles):
-    """
-    Fall back to index.html on 404 to serve SPA fronten app
-    """
-
-    async def get_response(self, path: str, scope: Scope) -> Response:
-        try:
-            return await super().get_response(path, scope)
-        except HTTPException as exc:
-            if exc.status_code == 404:
-                return await super().get_response("index.html", scope)
-            raise

@@ -32,7 +32,7 @@ When testing in a browser (see `frontend/AGENTS.md`), the base URL is always `lo
 3. Routers delegate to `backend/kayman/crud/*` for single-aggregate persistence, or `backend/kayman/logics/*` for cross-aggregate operations.
 4. Responses are serialized via `KustomJSONResponse` (Decimal-safe).
 
-The backend's built artifact also serves the frontend: `backend/static` is a symlink to `frontend/dist`, and FastAPI mounts it as an SPA fallback at `/`.
+The backend's built artifact also serves the frontend: `backend/static` is a symlink to `frontend/dist`, and FastAPI serves it at `/` with `app.frontend`.
 
 ## Project conventions
 
